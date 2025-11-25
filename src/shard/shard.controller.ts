@@ -27,4 +27,21 @@ export class ShardController {
   async compareShardMigration() {
     return this.shardService.compareShardMigration();
   }
+
+  @Get("test/connection-pool")
+  async testConnectionPool() {
+    return this.shardService.testConnectionPool();
+  }
+
+  // 커넥션 풀 없이 테스트
+  @Get("test/without-pool")
+  async testWithoutPool() {
+    return this.shardService.testWithoutPool();
+  }
+
+  // 커넥션 고갈 테스트
+  @Get("test/pool-exhaustion")
+  async testPoolExhaustion() {
+    return this.shardService.testPoolExhaustion();
+  }
 }

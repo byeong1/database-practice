@@ -33,4 +33,21 @@ export declare class ShardController {
             changeRate: string;
         };
     }>;
+    testConnectionPool(): Promise<{
+        message: string;
+        time: string;
+    }>;
+    testWithoutPool(): Promise<{
+        message: string;
+        time: string;
+    }>;
+    testPoolExhaustion(): Promise<{
+        message: string;
+        time: string;
+        error?: undefined;
+    } | {
+        message: string;
+        error: any;
+        time: string;
+    }>;
 }

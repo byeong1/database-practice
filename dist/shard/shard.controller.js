@@ -32,6 +32,15 @@ let ShardController = class ShardController {
     async compareShardMigration() {
         return this.shardService.compareShardMigration();
     }
+    async testConnectionPool() {
+        return this.shardService.testConnectionPool();
+    }
+    async testWithoutPool() {
+        return this.shardService.testWithoutPool();
+    }
+    async testPoolExhaustion() {
+        return this.shardService.testPoolExhaustion();
+    }
 };
 exports.ShardController = ShardController;
 __decorate([
@@ -60,6 +69,24 @@ __decorate([
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", Promise)
 ], ShardController.prototype, "compareShardMigration", null);
+__decorate([
+    (0, common_1.Get)("test/connection-pool"),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], ShardController.prototype, "testConnectionPool", null);
+__decorate([
+    (0, common_1.Get)("test/without-pool"),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], ShardController.prototype, "testWithoutPool", null);
+__decorate([
+    (0, common_1.Get)("test/pool-exhaustion"),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], ShardController.prototype, "testPoolExhaustion", null);
 exports.ShardController = ShardController = __decorate([
     (0, common_1.Controller)("users"),
     __metadata("design:paramtypes", [shard_service_1.ShardService])

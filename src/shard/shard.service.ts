@@ -192,4 +192,75 @@ export class ShardService {
 
     return shardNumber;
   }
+
+  // 커넥션 풀 테스트
+  async testConnectionPool() {
+    const startTime = Date.now();
+
+    // 동시에 10개 쿼리 실행
+    const promises: Promise<any>[] = [];
+    for (let i = 0; i < 100; i++) {
+      promises.push(this.shard1.user.findMany());
+    }
+
+    await Promise.all(promises);
+
+    const endTime = Date.now();
+    return {
+      message: "100개 동시 쿼리 완료",
+      time: `${endTime - startTime}ms`,
+    };
+  }
+
+  // 커넥션 풀 없이 테스트 (매번 새 연결)
+  async testWithoutPool() {
+    const startTime = Date.now();
+
+    for (let i = 0; i < 10; i++) {
+      // 매번 새 PrismaClient 생성
+      const client = new PrismaClient({
+        datasources: { db: { url: process.env.DATABASE_URL_SHARD1 } },
+      });
+
+      await client.$connect();
+      await client.user.findMany();
+      await client.$disconnect();
+    }
+
+    const endTime = Date.now();
+    return {
+      message: "10개 쿼리 완료 (매번 새 연결)",
+      time: `${endTime - startTime}ms`,
+    };
+  }
+
+  // 커넥션 고갈 테스트
+  async testPoolExhaustion() {
+    const startTime = Date.now();
+
+    try {
+      // 동시에 10개의 느린 쿼리 실행 (각 3초 소요)
+      const promises: Promise<any>[] = [];
+      for (let i = 0; i < 10; i++) {
+        promises.push(
+          this.shard1.$queryRaw`SELECT SLEEP(3)`.then(() => {
+            console.log(`쿼리 ${i + 1} 완료: ${Date.now() - startTime}ms`);
+          }),
+        );
+      }
+
+      await Promise.all(promises);
+
+      return {
+        message: "모든 쿼리 완료",
+        time: `${Date.now() - startTime}ms`,
+      };
+    } catch (error: any) {
+      return {
+        message: "커넥션 고갈 발생!",
+        error: error.message,
+        time: `${Date.now() - startTime}ms`,
+      };
+    }
+  }
 }

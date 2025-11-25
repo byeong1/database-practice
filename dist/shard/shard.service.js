@@ -146,6 +146,58 @@ let ShardService = class ShardService {
         }
         return shardNumber;
     }
+    async testConnectionPool() {
+        const startTime = Date.now();
+        const promises = [];
+        for (let i = 0; i < 100; i++) {
+            promises.push(this.shard1.user.findMany());
+        }
+        await Promise.all(promises);
+        const endTime = Date.now();
+        return {
+            message: "100개 동시 쿼리 완료",
+            time: `${endTime - startTime}ms`,
+        };
+    }
+    async testWithoutPool() {
+        const startTime = Date.now();
+        for (let i = 0; i < 10; i++) {
+            const client = new client_1.PrismaClient({
+                datasources: { db: { url: process.env.DATABASE_URL_SHARD1 } },
+            });
+            await client.$connect();
+            await client.user.findMany();
+            await client.$disconnect();
+        }
+        const endTime = Date.now();
+        return {
+            message: "10개 쿼리 완료 (매번 새 연결)",
+            time: `${endTime - startTime}ms`,
+        };
+    }
+    async testPoolExhaustion() {
+        const startTime = Date.now();
+        try {
+            const promises = [];
+            for (let i = 0; i < 10; i++) {
+                promises.push(this.shard1.$queryRaw `SELECT SLEEP(3)`.then(() => {
+                    console.log(`쿼리 ${i + 1} 완료: ${Date.now() - startTime}ms`);
+                }));
+            }
+            await Promise.all(promises);
+            return {
+                message: "모든 쿼리 완료",
+                time: `${Date.now() - startTime}ms`,
+            };
+        }
+        catch (error) {
+            return {
+                message: "커넥션 고갈 발생!",
+                error: error.message,
+                time: `${Date.now() - startTime}ms`,
+            };
+        }
+    }
 };
 exports.ShardService = ShardService;
 exports.ShardService = ShardService = __decorate([
