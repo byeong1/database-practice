@@ -1,0 +1,2 @@
+export const MASTER_DATABASE = "MASTER_DATABASE";
+export const SLAVE_DATABASE = "SLAVE_DATABASE";

@@ -13,13 +13,13 @@ export class ShardService {
 
   constructor() {
     this.shard1 = new PrismaClient({
-      datasources: { db: { url: process.env.DATABASE_URL_SHARD1 } },
+      datasources: { db: { url: process.env.DATABASE_URL_SHARD_1 } },
     });
     this.shard2 = new PrismaClient({
-      datasources: { db: { url: process.env.DATABASE_URL_SHARD2 } },
+      datasources: { db: { url: process.env.DATABASE_URL_SHARD_2 } },
     });
     this.shard3 = new PrismaClient({
-      datasources: { db: { url: process.env.DATABASE_URL_SHARD3 } },
+      datasources: { db: { url: process.env.DATABASE_URL_SHARD_3 } },
     });
 
     this.initializeRing();
@@ -101,7 +101,7 @@ export class ShardService {
       `Shard1: ${users1.length}건, Shard2: ${users2.length}건, Shard3: ${users3.length}건`,
     );
 
-    return [...users1, ...users2, ...users3].sort((a, b) => a.id - b.id);
+    return [...users1, ...users2, ...users3].sort((a, b) => Number(a.id - b.id));
   }
 
   // 유저 생성
@@ -219,7 +219,7 @@ export class ShardService {
     for (let i = 0; i < 10; i++) {
       // 매번 새 PrismaClient 생성
       const client = new PrismaClient({
-        datasources: { db: { url: process.env.DATABASE_URL_SHARD1 } },
+        datasources: { db: { url: process.env.DATABASE_URL_SHARD_1 } },
       });
 
       await client.$connect();

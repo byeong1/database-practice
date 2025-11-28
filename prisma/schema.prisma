@@ -8,9 +8,70 @@ datasource db {
 }
 
 model User {
-  id    Int    @id
+  id    BigInt @id @default(autoincrement())
   name  String @db.VarChar(50)
   email String @db.VarChar(100)
 
   @@map("users")
+}
+
+// Course 모델 (정규화 - 매핑 테이블 사용)
+model Course {
+  id          BigInt   @id @default(autoincrement())
+  title       String   @unique @db.VarChar(100)
+  startDate   DateTime @map("start_date") @db.Date
+  endDate     DateTime @map("end_date") @db.Date
+  description String?  @db.Text
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  mapCourseDayToWeek MapCourseDayToWeek[]
+
+  @@index([startDate, endDate, title], name: "idx_dates_title")
+  @@map("courses")
+}
+
+model DayToWeek {
+  id        BigInt    @id @default(autoincrement())
+  valueEn   String    @unique @map("value_en") @db.VarChar(3)
+  valueKr   String    @unique @map("value_kr") @db.VarChar(10)
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  mapCourseDayToWeek MapCourseDayToWeek[]
+
+  @@map("day_to_weeks")
+}
+
+model MapCourseDayToWeek {
+  id          BigInt @id @default(autoincrement())
+  courseId    BigInt @map("course_id")
+  dayToWeekId BigInt @map("day_to_week_id")
+
+  course    Course    @relation(fields: [courseId], references: [id])
+  dayToWeek DayToWeek @relation(fields: [dayToWeekId], references: [id])
+
+  @@unique([courseId, dayToWeekId], name: "uniq_course_day")
+  @@index([courseId], name: "idx_course_id")
+  @@index([dayToWeekId], name: "idx_day_to_week_id")
+  @@map("map_course_day_to_week")
+}
+
+// CourseTest 모델 (비정규화 - bitmask 사용)
+model CourseTest {
+  id          BigInt    @id @default(autoincrement())
+  title       String    @unique @db.VarChar(100)
+  startDate   DateTime  @map("start_date") @db.Date
+  endDate     DateTime  @map("end_date") @db.Date
+  description String?   @db.Text
+  daysBitmask String    @map("days_bitmask") @db.Char(7)
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  @@index([daysBitmask], name: "idx_days_bitmask")
+  @@index([startDate, endDate, title], name: "idx_dates_title_test")
+  @@map("course_test")
 }
